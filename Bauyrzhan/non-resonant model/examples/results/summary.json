@@ -1,0 +1,158 @@
+{
+  "A": {
+    "preset": {
+      "label": "A",
+      "title": "Near-onset resonant walker",
+      "frequency_hz": 70.0,
+      "omega": 0.8,
+      "gamma_ratio": 0.98,
+      "alpha": 0.0,
+      "seed": 1,
+      "tmax": 500.0,
+      "description": "Fig. 4 parameter point: swaying start-up followed by walking-state selection."
+    },
+    "params": {
+      "Me": 40.88913733946003,
+      "tauf": 15.707963267948957,
+      "lambda": 12.69134938296276,
+      "R": 0.00041566333878541214,
+      "Gamma": 4.14344,
+      "Gammaf": 4.228
+    },
+    "summary": {
+      "gamma_ratio": 0.98,
+      "Omega": 0.8,
+      "alpha": 0.0,
+      "seed": 1.0,
+      "final_t": 499.9572122495518,
+      "final_x": -1.035355330935855,
+      "final_u": -0.0011692960643342617,
+      "final_z": 0.9884386189355723,
+      "mean_abs_u": 0.000559856272453993,
+      "n_steps": 6387,
+      "n_contacts": 44,
+      "contact_fraction": 0.26820103334899015,
+      "mode_m": 16.0,
+      "mode_n": 5.0,
+      "mode_plus_fraction": 0.45454545454545453,
+      "phase_switch_rate": 0.6511627906976745
+    }
+  },
+  "B": {
+    "preset": {
+      "label": "B",
+      "title": "Mixed-state walker",
+      "frequency_hz": 70.0,
+      "omega": 0.7,
+      "gamma_ratio": 0.99,
+      "alpha": 0.0,
+      "seed": 1,
+      "tmax": 700.0,
+      "description": "Fig. 5 parameter point: periodic speed and phase modulation."
+    },
+    "params": {
+      "Me": 81.77827467891971,
+      "tauf": 17.951958020513093,
+      "lambda": 13.872958849216335,
+      "R": 0.00038025980726616785,
+      "Gamma": 4.18572,
+      "Gammaf": 4.228
+    },
+    "summary": {
+      "gamma_ratio": 0.99,
+      "Omega": 0.7,
+      "alpha": 0.0,
+      "seed": 1.0,
+      "final_t": 699.9667655932844,
+      "final_x": -1.6893920268397662,
+      "final_u": -0.0121985282533647,
+      "final_z": 0.4068389983311541,
+      "mean_abs_u": 0.0014426773520962543,
+      "n_steps": 7823,
+      "n_contacts": 57,
+      "contact_fraction": 0.2355873705739486,
+      "mode_m": 2.0,
+      "mode_n": 1.0,
+      "mode_plus_fraction": 0.38596491228070173,
+      "phase_switch_rate": 0.625
+    }
+  },
+  "C": {
+    "preset": {
+      "label": "C",
+      "title": "Intermittent walker",
+      "frequency_hz": 80.0,
+      "omega": 0.95,
+      "gamma_ratio": 0.99,
+      "alpha": 0.0,
+      "seed": 7,
+      "tmax": 800.0,
+      "description": "Figs. 6-7 simulation point: chaotic vertical motion and near-zero mean speed."
+    },
+    "params": {
+      "Me": 76.70874073666414,
+      "tauf": 13.227758541430697,
+      "lambda": 11.142838174959042,
+      "R": 0.0004264186287711094,
+      "Gamma": 4.18572,
+      "Gammaf": 4.228
+    },
+    "summary": {
+      "gamma_ratio": 0.99,
+      "Omega": 0.95,
+      "alpha": 0.0,
+      "seed": 7.0,
+      "final_t": 799.9566944601418,
+      "final_x": -2.0452678553665664,
+      "final_u": 0.017202274561224105,
+      "final_z": -0.06028761650230069,
+      "mean_abs_u": 0.0033463270021534207,
+      "n_steps": 12142,
+      "n_contacts": 101,
+      "contact_fraction": 0.3281172788667435,
+      "mode_m": 2.0,
+      "mode_n": 2.0,
+      "mode_plus_fraction": 0.45544554455445546,
+      "phase_switch_rate": 0.81
+    }
+  },
+  "D": {
+    "preset": {
+      "label": "D",
+      "title": "Chaotic walker with drift",
+      "frequency_hz": 80.0,
+      "omega": 0.6,
+      "gamma_ratio": 0.99,
+      "alpha": 0.0,
+      "seed": 1,
+      "tmax": 900.0,
+      "description": "Fig. 8 parameter point: chaotic walking with nonzero drift."
+    },
+    "params": {
+      "Me": 76.70874073666414,
+      "tauf": 20.943951023931945,
+      "lambda": 15.137148098974402,
+      "R": 0.00031389755481789464,
+      "Gamma": 4.18572,
+      "Gammaf": 4.228
+    },
+    "summary": {
+      "gamma_ratio": 0.99,
+      "Omega": 0.6,
+      "alpha": 0.0,
+      "seed": 1.0,
+      "final_t": 899.9103838992127,
+      "final_x": 11.320076859550987,
+      "final_u": 0.018258152549742262,
+      "final_z": 1.726784186485827,
+      "mean_abs_u": 0.013974325632189488,
+      "n_steps": 8626,
+      "n_contacts": 62,
+      "contact_fraction": 0.21504753072107582,
+      "mode_m": 2.0,
+      "mode_n": 1.0,
+      "mode_plus_fraction": 0.6612903225806451,
+      "phase_switch_rate": 0.6229508196721312
+    }
+  }
+}

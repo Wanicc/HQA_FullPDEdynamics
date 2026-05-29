@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Full PDE Walker Simulation Report</title>
+<style>
+:root {
+  --bg: #f3efe5;
+  --card: #fffdf8;
+  --ink: #182128;
+  --muted: #61707c;
+  --line: #d7cfc1;
+  --accent: #1f6f68;
+  --accent-soft: #e7f1ee;
+  --warn: #b65f3a;
+  --shadow: 0 18px 48px rgba(24,33,40,0.08);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: linear-gradient(135deg, #ebe2d0, #f8f6f0 42%, #eef4f1);
+  color: var(--ink);
+  font-family: "Aptos", "Segoe UI", Tahoma, sans-serif;
+  line-height: 1.5;
+}
+.layout { display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 24px;
+          width: min(1380px, calc(100vw - 32px)); margin: 0 auto;
+          padding: 24px 0 64px; }
+nav.toc { position: sticky; top: 16px; align-self: start;
+          background: var(--card); border: 1px solid var(--line);
+          border-radius: 16px; box-shadow: var(--shadow);
+          padding: 16px 16px 12px; max-height: calc(100vh - 32px); overflow-y: auto; }
+nav.toc h2 { margin: 0 0 8px; font-size: 0.95rem; color: var(--muted);
+             text-transform: uppercase; letter-spacing: 0.06em; }
+nav.toc ul { list-style: none; padding: 0; margin: 0; }
+nav.toc li { margin: 0; }
+nav.toc a { display: block; padding: 6px 8px; border-radius: 8px;
+            color: var(--ink); text-decoration: none; font-size: 0.92rem; }
+nav.toc a:hover { background: var(--accent-soft); color: var(--accent); }
+nav.toc .toc-section { margin-top: 12px; padding-top: 8px;
+                        border-top: 1px solid var(--line); }
+main { min-width: 0; }
+header, section { background: var(--card); border: 1px solid var(--line);
+                  border-radius: 18px; box-shadow: var(--shadow); }
+header { padding: 28px 30px; margin-bottom: 22px; }
+section { padding: 24px 26px; margin-top: 22px; scroll-margin-top: 18px; }
+h1 { margin: 0 0 8px; color: var(--accent);
+     font-size: clamp(1.8rem, 3.5vw, 2.8rem); }
+h2 { margin: 0 0 14px; font-size: 1.45rem; }
+h3 { margin: 0 0 8px; font-size: 1.1rem; }
+p { margin: 0 0 12px; color: var(--muted); }
+.lead { color: var(--ink); font-size: 1.02rem; max-width: 70ch; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 9px 12px; border-bottom: 1px solid var(--line);
+         text-align: left; vertical-align: top; }
+th { color: var(--muted); font-size: 0.86rem; background: #f4efe6;
+     font-weight: 600; }
+td.num, td.mono { font-family: "Cascadia Mono", Consolas, monospace;
+                  font-size: 0.92rem; }
+td.desc { font-size: 0.9rem; color: var(--ink); max-width: 46ch; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr));
+        gap: 14px; }
+.asset { border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+         background: white; display: flex; flex-direction: column; }
+.asset img, .asset video { width: 100%; display: block; background: #eee8dd; }
+.asset .caption { padding: 10px 12px; }
+.asset .caption h4 { margin-bottom: 4px; color: var(--accent); }
+.asset .caption p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+.asset a.zoom { padding: 6px 12px 10px; font-size: 0.85rem;
+                color: var(--accent); text-decoration: none; }
+.asset a.zoom:hover { text-decoration: underline; }
+.downloads ul { list-style: none; padding: 0; margin: 0;
+                display: flex; flex-wrap: wrap; gap: 8px; }
+.downloads li { margin: 0; }
+.downloads a { display: inline-block; padding: 6px 10px; border-radius: 8px;
+               border: 1px solid var(--line); background: #fff;
+               color: var(--accent); text-decoration: none; font-size: 0.88rem;
+               font-family: "Cascadia Mono", Consolas, monospace; }
+.downloads a:hover { background: var(--accent-soft); }
+code { font-family: "Cascadia Mono", Consolas, monospace; }
+@media (max-width: 960px) {
+  .layout { grid-template-columns: 1fr; }
+  nav.toc { position: static; max-height: none; }
+  section { padding: 18px 18px; }
+  .grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc"><h2>Contents</h2><ul><li><a href="#overview">Overview</a></li><li><a href="#parameters">Physical parameters</a></li><li><a href="#simulation">Simulation settings</a></li><li><a href="#figures">Figures</a></li><li><a href="#animation">Animation</a></li><li><a href="#downloads">Downloads</a></li></ul></nav>
+<main>
+
+<header>
+  <h1>Full PDE Walker — Simulation Report</h1>
+  <p class="lead">
+    Coupled phi/eta PDE simulation of a bouncing droplet walker on a vibrating bath.
+    Final droplet speed: <strong>0.1013 mm/s</strong>.
+  </p>
+</header>
+
+<section id="overview">
+  <h2>Overview</h2>
+  <p>
+    This report summarises a single simulation run of the full hydrodynamic
+    model. The wave field is resolved on a 1024&times;1024 spectral
+    grid. The droplet dynamics (vertical lubrication + horizontal wave-gradient
+    propulsion) are coupled to the wave field through a top-hat pressure source.
+  </p>
+  <p>
+    Total steps: <code>10,000</code> &nbsp;|&nbsp;
+    Time step dt: <code>0.0011160714285714285</code> (dimensionless) &nbsp;|&nbsp;
+    Total time: <code>11.2</code> dimensionless units
+    = <code>0.28 s</code>.
+  </p>
+</section>
+
+<section id="parameters">
+  <h2>Physical parameters</h2>
+  <table><thead><tr><th>Symbol</th><th>Value</th><th>Units</th><th>Description</th></tr></thead><tbody><tr><td class="mono">viscosity</td><td class="num">2.000000e-05</td><td class="mono">m²/s</td><td class="desc">Kinematic viscosity of silicone oil</td></tr><tr><td class="mono">surf_tension</td><td class="num">0.0206</td><td class="mono">N/m</td><td class="desc">Surface tension</td></tr><tr><td class="mono">density</td><td class="num">949</td><td class="mono">kg/m³</td><td class="desc">Fluid density</td></tr><tr><td class="mono">gravity</td><td class="num">9.81</td><td class="mono">m/s²</td><td class="desc">Gravitational acceleration</td></tr><tr><td class="mono">L</td><td class="num">0.0047515138</td><td class="mono">m</td><td class="desc">Length scale (lambda_F)</td></tr><tr><td class="mono">tau</td><td class="num">0.025</td><td class="mono">s</td><td class="desc">Time scale (T_F)</td></tr><tr><td class="mono">lambda_F</td><td class="num">0.0047515138</td><td class="mono">m</td><td class="desc">Faraday wavelength</td></tr><tr><td class="mono">T_F</td><td class="num">0.025</td><td class="mono">s</td><td class="desc">Faraday period</td></tr><tr><td class="mono">omega_s</td><td class="num">502.65482</td><td class="mono">rad/s</td><td class="desc">Angular driving frequency</td></tr><tr><td class="mono">omega_D</td><td class="num">896.64106</td><td class="mono">rad/s</td><td class="desc">Droplet natural frequency</td></tr><tr><td class="mono">droplet_radius</td><td class="num">3.000000e-04</td><td class="mono">m</td><td class="desc">Droplet radius</td></tr><tr><td class="mono">depth_max</td><td class="num">0.01</td><td class="mono">m</td><td class="desc">Maximum bath depth</td></tr><tr><td class="mono">eps</td><td class="num">—</td><td class="mono">—</td><td class="desc">Reciprocal Reynolds number 1/Re</td></tr><tr><td class="mono">Bo</td><td class="num">—</td><td class="mono">—</td><td class="desc">Gravity-capillary coefficient (= Sigma)</td></tr><tr><td class="mono">G</td><td class="num">1.2903782</td><td class="mono">—</td><td class="desc">Dimensionless gravity</td></tr><tr><td class="mono">Omega0</td><td class="num">12.566371</td><td class="mono">—</td><td class="desc">Dimensionless shaking frequency</td></tr><tr><td class="mono">Omega_D</td><td class="num">—</td><td class="mono">—</td><td class="desc">Dimensionless droplet natural frequency</td></tr><tr><td class="mono">cphase</td><td class="num">0.99968141</td><td class="mono">—</td><td class="desc">Dimensionless phase velocity</td></tr><tr><td class="mono">R0</td><td class="num">0.063137773</td><td class="mono">—</td><td class="desc">Dimensionless droplet radius</td></tr><tr><td class="mono">C_air</td><td class="num">0.024236038</td><td class="mono">—</td><td class="desc">Dimensionless air-drag coefficient</td></tr><tr><td class="mono">Dv</td><td class="num">10.759693</td><td class="mono">—</td><td class="desc">Vertical damping constant (scaled)</td></tr><tr><td class="mono">Cv</td><td class="num">296.46216</td><td class="mono">—</td><td class="desc">Vertical spring constant (scaled)</td></tr><tr><td class="mono">Dh</td><td class="num">0.17</td><td class="mono">—</td><td class="desc">Horizontal damping constant</td></tr><tr><td class="mono">k_F</td><td class="num">1322.3544</td><td class="mono">rad/m</td><td class="desc">Faraday wavenumber</td></tr><tr><td class="mono">Gamma_F</td><td class="num">5.1723879</td><td class="mono">—</td><td class="desc">Faraday threshold amplitude</td></tr><tr><td class="mono">gamma_ratio</td><td class="num">0.95</td><td class="mono">—</td><td class="desc">Driving ratio Γ/Γ_F</td></tr><tr><td class="mono">Gammag</td><td class="num">4.9137685</td><td class="mono">—</td><td class="desc">Actual driving amplitude</td></tr></tbody></table>
+</section>
+
+<section id="simulation">
+  <h2>Simulation settings</h2>
+  <table><thead><tr><th>Item</th><th>Value</th><th>Units</th></tr></thead><tbody><tr><td class="desc">Grid resolution</td><td class="num">1024 × 1024</td><td class="mono">grid points</td></tr><tr><td class="desc">Domain Lx</td><td class="num">32.0</td><td class="mono">dimensionless</td></tr><tr><td class="desc">Domain Ly</td><td class="num">32.0</td><td class="mono">dimensionless</td></tr><tr><td class="desc">Time step dt</td><td class="num">0.0011160714285714285</td><td class="mono">dimensionless</td></tr><tr><td class="desc">Total steps</td><td class="num">10,000</td><td class="mono">—</td></tr><tr><td class="desc">Total time</td><td class="num">11.16</td><td class="mono">dimensionless</td></tr><tr><td class="desc">Total time (real)</td><td class="num">0.279</td><td class="mono">s</td></tr><tr><td class="desc">Faraday period T_F</td><td class="num">1.0000</td><td class="mono">dimensionless</td></tr><tr><td class="desc">Steps per T_F</td><td class="num">896.0</td><td class="mono">—</td></tr></tbody></table>
+</section>
+
+<section id="figures">
+  <h2>Figures</h2>
+  <div class="grid">
+    
+    <article class="asset">
+      <a href="velocity_position.png" target="_blank" rel="noopener">
+        <img loading="lazy" src="velocity_position.png" alt="Velocity phase portraits">
+      </a>
+      <div class="caption">
+        <h4>Velocity phase portraits</h4>
+        <p>vx vs (x-x0) and vy vs (y-y0), coloured by t/T_F, with background flow banner.</p>
+      </div>
+      <a class="zoom" href="velocity_position.png" target="_blank" rel="noopener">Open full size ↗</a>
+    </article>
+
+    <article class="asset">
+      <a href="gradient_timeseries.png" target="_blank" rel="noopener">
+        <img loading="lazy" src="gradient_timeseries.png" alt="Wave-field gradient">
+      </a>
+      <div class="caption">
+        <h4>Wave-field gradient</h4>
+        <p>∂x η_mem and ∂y η_mem at the droplet, with contact overlay.</p>
+      </div>
+      <a class="zoom" href="gradient_timeseries.png" target="_blank" rel="noopener">Open full size ↗</a>
+    </article>
+
+    <article class="asset">
+      <a href="velocity_timeseries.png" target="_blank" rel="noopener">
+        <img loading="lazy" src="velocity_timeseries.png" alt="velocity_timeseries">
+      </a>
+      <div class="caption">
+        <h4>velocity_timeseries</h4>
+        <p></p>
+      </div>
+      <a class="zoom" href="velocity_timeseries.png" target="_blank" rel="noopener">Open full size ↗</a>
+    </article>
+
+    <article class="asset">
+      <a href="height_timeseries.png" target="_blank" rel="noopener">
+        <img loading="lazy" src="height_timeseries.png" alt="height_timeseries">
+      </a>
+      <div class="caption">
+        <h4>height_timeseries</h4>
+        <p></p>
+      </div>
+      <a class="zoom" href="height_timeseries.png" target="_blank" rel="noopener">Open full size ↗</a>
+    </article>
+
+    <article class="asset">
+      <a href="depth_heatmap.png" target="_blank" rel="noopener">
+        <img loading="lazy" src="depth_heatmap.png" alt="Bath depth">
+      </a>
+      <div class="caption">
+        <h4>Bath depth</h4>
+        <p>Depth field with droplet start position.</p>
+      </div>
+      <a class="zoom" href="depth_heatmap.png" target="_blank" rel="noopener">Open full size ↗</a>
+    </article>
+
+    <article class="asset">
+      <a href="flow_profile.png" target="_blank" rel="noopener">
+        <img loading="lazy" src="flow_profile.png" alt="Background flow">
+      </a>
+      <div class="caption">
+        <h4>Background flow</h4>
+        <p>1-D slice of |vB_x(x)|.</p>
+      </div>
+      <a class="zoom" href="flow_profile.png" target="_blank" rel="noopener">Open full size ↗</a>
+    </article>
+
+    <article class="asset">
+      <a href="faraday_threshold.png" target="_blank" rel="noopener">
+        <img loading="lazy" src="faraday_threshold.png" alt="Faraday threshold">
+      </a>
+      <div class="caption">
+        <h4>Faraday threshold</h4>
+        <p>Γ(k) curve showing k_F and the driving level.</p>
+      </div>
+      <a class="zoom" href="faraday_threshold.png" target="_blank" rel="noopener">Open full size ↗</a>
+    </article>
+  </div>
+</section>
+
+<section id="animation">
+  <h2>Wavefield animation</h2>
+  
+    <article class="asset">
+      <a href="wavefield.mp4" target="_blank" rel="noopener">
+        <video controls preload="metadata">
+          <source src="wavefield.mp4" type="video/mp4">
+        </video>
+      </a>
+      <div class="caption">
+        <h4>Wavefield animation (MP4)</h4>
+        <p>Stroboscopic frames of η at the Faraday period, with droplet tracker.</p>
+      </div>
+      <a class="zoom" href="wavefield.mp4" target="_blank" rel="noopener">Open MP4 in new tab ↗</a>
+    </article>
+</section>
+
+<section id="downloads" class="downloads">
+  <h2>Downloads</h2>
+  <p>Data files produced by this run.</p>
+  <ul><li><a href="velocity_position.png">velocity_position.png</a></li><li><a href="gradient_timeseries.png">gradient_timeseries.png</a></li><li><a href="velocity_timeseries.png">velocity_timeseries.png</a></li><li><a href="height_timeseries.png">height_timeseries.png</a></li><li><a href="depth_heatmap.png">depth_heatmap.png</a></li><li><a href="flow_profile.png">flow_profile.png</a></li><li><a href="faraday_threshold.png">faraday_threshold.png</a></li><li><a href="wavefield.mp4">wavefield.mp4</a></li><li><a href="eta_snapshots.npy">eta_snapshots.npy</a></li><li><a href="trajectory_xy.csv">trajectory_xy.csv</a></li><li><a href="trajectory_xy_full.csv">trajectory_xy_full.csv</a></li></ul>
+</section>
+
+</main>
+</div>
+<script>
+/* nothing interactive needed yet */
+</script>
+</body>
+</html>

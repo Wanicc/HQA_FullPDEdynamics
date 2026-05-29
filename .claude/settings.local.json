@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c ' *)",
+      "PowerShell(Stop-Process -Id 38704 -Force)"
+    ]
+  }
+}

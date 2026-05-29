@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Non-Resonant Model Examples A-D</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.45;
+      color: #1f2528;
+      background: #f7f7f4;
+    }
+    header {
+      background: #24424a;
+      color: white;
+      padding: 28px 36px;
+    }
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 24px 48px;
+    }
+    section {
+      margin: 0 0 34px;
+      padding: 24px;
+      background: white;
+      border: 1px solid #deded8;
+      border-radius: 8px;
+    }
+    h1, h2, h3 {
+      margin-top: 0;
+      line-height: 1.15;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 14px 0;
+      font-size: 14px;
+    }
+    th, td {
+      border-bottom: 1px solid #e4e1da;
+      padding: 8px 9px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f1eee6;
+      font-weight: 700;
+    }
+    code, pre {
+      font-family: Consolas, Monaco, monospace;
+      font-size: 13px;
+    }
+    pre {
+      overflow-x: auto;
+      background: #f3f5f5;
+      border: 1px solid #d8dddd;
+      border-radius: 6px;
+      padding: 12px;
+    }
+    img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid #d7d7d1;
+      border-radius: 6px;
+      background: white;
+    }
+    .meta {
+      color: #576066;
+      margin-bottom: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Non-Resonant Model Examples A-D</h1>
+    <p>Representative Python simulations at the four black-hexagon parameter points described in the prompt.</p>
+  </header>
+  <main>
+    <section>
+      <h2>How to Run and Generalize</h2>
+      <p>From this folder, install the package in editable mode once:</p>
+      <pre>python -m pip install -e .</pre>
+      <p>Then run the report generator with:</p>
+      <pre>python examples\generate_example_results.py</pre>
+      <p>For a built-in paper case:</p>
+      <pre>from nr_model import run_paper_case
+
+run = run_paper_case("C")
+print(run.summary)</pre>
+      <p>For any other simulation, change the same physical controls:</p>
+      <pre>from nr_model import run_simulation
+
+run = run_simulation(
+    frequency_hz=80,
+    omega=0.95,
+    gamma_ratio=0.99,
+    alpha=0.0,
+    seed=7,
+    tmax=800,
+)</pre>
+      <p>The copied model keeps the original computation intact. The helper functions only make the main controls easier to set.</p>
+    </section>
+    <section>
+  <h2>Case A: Near-onset resonant walker</h2>
+  <p class="meta">Fig. 4 parameter point: swaying start-up followed by walking-state selection.</p>
+  <table>
+    <tr><th>Frequency</th><td>70 Hz</td><th>Omega</th><td>0.8</td><th>Gamma/GammaF</th><td>0.98</td></tr>
+  </table>
+  <img src="assets/case_a.png" alt="Case A simulation traces">
+  <h3>Selected Results</h3>
+  <table><tr><th>Memory parameter Me</th><td>40.8891</td></tr>
+<tr><th>Faraday period tau_F</th><td>15.708</td></tr>
+<tr><th>Wavelength lambda_F</th><td>12.6913</td></tr>
+<tr><th>contacts</th><td>44</td></tr>
+<tr><th>mean |u|</th><td>0.000559856</td></tr>
+<tr><th>mean signed u</th><td>3.51258e-05</td></tr>
+<tr><th>net displacement / lambda_F</th><td>0.00139839</td></tr>
+<tr><th>contact fraction</th><td>0.268201</td></tr>
+<tr><th>mode estimate (m,n)</th><td>(16, 5)</td></tr></table>
+  <h3>Recreate This Case</h3>
+  <pre>from nr_model import run_paper_case
+
+run = run_paper_case(&quot;A&quot;)
+
+# Equivalent explicit form:
+from nr_model import run_simulation
+run = run_simulation(
+    frequency_hz=70,
+    omega=0.8,
+    gamma_ratio=0.98,
+    alpha=0,
+    seed=1,
+    tmax=500,
+)</pre>
+</section>
+<section>
+  <h2>Case B: Mixed-state walker</h2>
+  <p class="meta">Fig. 5 parameter point: periodic speed and phase modulation.</p>
+  <table>
+    <tr><th>Frequency</th><td>70 Hz</td><th>Omega</th><td>0.7</td><th>Gamma/GammaF</th><td>0.99</td></tr>
+  </table>
+  <img src="assets/case_b.png" alt="Case B simulation traces">
+  <h3>Selected Results</h3>
+  <table><tr><th>Memory parameter Me</th><td>81.7783</td></tr>
+<tr><th>Faraday period tau_F</th><td>17.952</td></tr>
+<tr><th>Wavelength lambda_F</th><td>13.873</td></tr>
+<tr><th>contacts</th><td>57</td></tr>
+<tr><th>mean |u|</th><td>0.00144268</td></tr>
+<tr><th>mean signed u</th><td>-0.000770321</td></tr>
+<tr><th>net displacement / lambda_F</th><td>-0.0387979</td></tr>
+<tr><th>contact fraction</th><td>0.235587</td></tr>
+<tr><th>mode estimate (m,n)</th><td>(2, 1)</td></tr></table>
+  <h3>Recreate This Case</h3>
+  <pre>from nr_model import run_paper_case
+
+run = run_paper_case(&quot;B&quot;)
+
+# Equivalent explicit form:
+from nr_model import run_simulation
+run = run_simulation(
+    frequency_hz=70,
+    omega=0.7,
+    gamma_ratio=0.99,
+    alpha=0,
+    seed=1,
+    tmax=700,
+)</pre>
+</section>
+<section>
+  <h2>Case C: Intermittent walker</h2>
+  <p class="meta">Figs. 6-7 simulation point: chaotic vertical motion and near-zero mean speed.</p>
+  <table>
+    <tr><th>Frequency</th><td>80 Hz</td><th>Omega</th><td>0.95</td><th>Gamma/GammaF</th><td>0.99</td></tr>
+  </table>
+  <img src="assets/case_c.png" alt="Case C simulation traces">
+  <h3>Selected Results</h3>
+  <table><tr><th>Memory parameter Me</th><td>76.7087</td></tr>
+<tr><th>Faraday period tau_F</th><td>13.2278</td></tr>
+<tr><th>Wavelength lambda_F</th><td>11.1428</td></tr>
+<tr><th>contacts</th><td>101</td></tr>
+<tr><th>mean |u|</th><td>0.00334633</td></tr>
+<tr><th>mean signed u</th><td>0.00334628</td></tr>
+<tr><th>net displacement / lambda_F</th><td>0.240142</td></tr>
+<tr><th>contact fraction</th><td>0.328117</td></tr>
+<tr><th>mode estimate (m,n)</th><td>(2, 2)</td></tr></table>
+  <h3>Recreate This Case</h3>
+  <pre>from nr_model import run_paper_case
+
+run = run_paper_case(&quot;C&quot;)
+
+# Equivalent explicit form:
+from nr_model import run_simulation
+run = run_simulation(
+    frequency_hz=80,
+    omega=0.95,
+    gamma_ratio=0.99,
+    alpha=0,
+    seed=7,
+    tmax=800,
+)</pre>
+</section>
+<section>
+  <h2>Case D: Chaotic walker with drift</h2>
+  <p class="meta">Fig. 8 parameter point: chaotic walking with nonzero drift.</p>
+  <table>
+    <tr><th>Frequency</th><td>80 Hz</td><th>Omega</th><td>0.6</td><th>Gamma/GammaF</th><td>0.99</td></tr>
+  </table>
+  <img src="assets/case_d.png" alt="Case D simulation traces">
+  <h3>Selected Results</h3>
+  <table><tr><th>Memory parameter Me</th><td>76.7087</td></tr>
+<tr><th>Faraday period tau_F</th><td>20.944</td></tr>
+<tr><th>Wavelength lambda_F</th><td>15.1371</td></tr>
+<tr><th>contacts</th><td>62</td></tr>
+<tr><th>mean |u|</th><td>0.0139743</td></tr>
+<tr><th>mean signed u</th><td>0.0139743</td></tr>
+<tr><th>net displacement / lambda_F</th><td>0.830812</td></tr>
+<tr><th>contact fraction</th><td>0.215048</td></tr>
+<tr><th>mode estimate (m,n)</th><td>(2, 1)</td></tr></table>
+  <h3>Recreate This Case</h3>
+  <pre>from nr_model import run_paper_case
+
+run = run_paper_case(&quot;D&quot;)
+
+# Equivalent explicit form:
+from nr_model import run_simulation
+run = run_simulation(
+    frequency_hz=80,
+    omega=0.6,
+    gamma_ratio=0.99,
+    alpha=0,
+    seed=1,
+    tmax=900,
+)</pre>
+</section>
+  </main>
+</body>
+</html>
