@@ -103,8 +103,18 @@ def run_simulation(
     q0: np.ndarray | None = None,
     u0: np.ndarray | None = None,
     progress_every: int = 1_000,
+    actual_wave_only: bool = False,
+    primkulov_force: bool = False,
 ) -> SimulationResult:
-    """Run the GPU simulation and return all diagnostics as NumPy arrays."""
+    """Run the GPU simulation and return all diagnostics as NumPy arrays.
+
+    actual_wave_only — use only the live wave field (eta_hat) for contact
+        force, damping reference, and horizontal gradient, instead of the
+        frozen bar field.  Mirrors the colleague's 'self_wave_control' mode.
+    primkulov_force  — allow negative contact force during contact (no max(0)
+        clamp).  Diagnostic: tests whether the nonneg clamp was suppressing
+        walking speed.
+    """
     import time as _time
 
     # ---- initial droplet state ----
@@ -166,6 +176,9 @@ def run_simulation(
     # ---- contact tracker ----
     in_contact           = False
     freeze_bar_next_step = False   # one-step delay: freeze bar field on step N+1
+    gap_prev             = z - eta_local  # gap from start of previous step (for rooted touchdown)
+    touchdown_frac       = 1.0            # contact fraction on first touch step
+    first_contact_step   = False
 
     # ---- progress bar ----
     _t_start = _time.perf_counter()
@@ -199,26 +212,41 @@ def run_simulation(
             freeze_bar_next_step = False
 
         # ---- Contact state machine ----
-        # START: droplet at/below LIVE surface and approaching it.
-        # Schedule bar-field freeze for the next step (one-step delay).
-        if not in_contact and (z - eta_local <= 0 and w <= d_eta_dt):
-            in_contact           = True
-            freeze_bar_next_step = True
+        # Gap at the start of this step (before any integration).
+        # Used for rooted touchdown: the actual crossing happened between
+        # gap_prev (positive) and gap_curr (≤ 0), so only |gap_curr| /
+        # (gap_prev + |gap_curr|) of this step is actually in contact.
+        gap_curr = z - eta_local
 
-        # END: droplet back above BAR surface and moving away from it.
+        # START: droplet at/below LIVE surface and approaching it.
+        if not in_contact and (gap_curr <= 0 and w <= d_eta_dt):
+            in_contact         = True
+            first_contact_step = True
+            if gap_prev > 0:
+                touchdown_frac = abs(gap_curr) / (gap_prev + abs(gap_curr))
+            else:
+                touchdown_frac = 1.0   # gap was already ≤ 0 (shouldn't happen normally)
+            if not actual_wave_only:
+                freeze_bar_next_step = True   # one-step delay for bar freeze
+
+        # Reference surface: live wave or frozen bar field
+        ref_eta_local = eta_local    if actual_wave_only else eta_bar_local
+        ref_d_eta_dt  = d_eta_dt     if actual_wave_only else d_eta_bar_dt
+
+        # END: droplet back above reference surface and moving away from it.
         # Cancel any pending freeze so a single-step contact doesn't corrupt
         # the bar field at the start of the next flight phase.
-        if in_contact and (z - eta_bar_local >= 0 and w >= d_eta_bar_dt):
+        if in_contact and (z - ref_eta_local >= 0 and w >= ref_d_eta_dt):
             in_contact           = False
             freeze_bar_next_step = False
 
-        # ---- Spring/damper force (Bauyrzhan model) ----
+        # ---- Spring/damper force ----
         if in_contact:
-            gap_bar = z - eta_bar_local           # compression < 0
-            a_N_raw = -(params.Dv * (w - d_eta_bar_dt) + params.Cv * gap_bar)
-            a_N = max(a_N_raw, 0.0)               # surface can only push up
+            gap_bar = z - ref_eta_local           # compression < 0
+            a_N_raw = -(params.Dv * (w - ref_d_eta_dt) + params.Cv * gap_bar)
+            a_N     = a_N_raw if primkulov_force else max(a_N_raw, 0.0)
         else:
-            gap_bar = z - eta_bar_local           # kept for diagnostics
+            gap_bar = z - ref_eta_local           # kept for diagnostics
             a_N     = 0.0
         F_N = a_N * params.M
 
@@ -228,8 +256,9 @@ def run_simulation(
         z   += dt * w
 
         # ---- Horizontal integration ----
-        grad_x   = xfft.ifft2(1j * grid.kx * eta_bar_hat).real
-        grad_y   = xfft.ifft2(1j * grid.ky * eta_bar_hat).real
+        grad_src = eta_hat if actual_wave_only else eta_bar_hat
+        grad_x   = xfft.ifft2(1j * grid.kx * grad_src).real
+        grad_y   = xfft.ifft2(1j * grid.ky * grad_src).real
         grad_eta = _bilinear_sample_vector(grad_x, grad_y, q, grid)
 
         vB_at_q = np.array([_bilinear_sample(grid.vB_x, q, grid), 0.0])
@@ -246,8 +275,13 @@ def run_simulation(
             pen       = max(abs(gap_bar), tol)
             R_contact = min(np.sqrt(2.0 * pen * params.R0), params.R0 / 3.0)
             P_D_hat   = _pressure_tophat(q, F_N, R_contact, grid)
+            if first_contact_step:
+                # Rooted touchdown: scale wave impulse by the fraction of the
+                # time step that the droplet was actually in contact.
+                P_D_hat = P_D_hat * touchdown_frac
         else:
             P_D_hat = xp.zeros((grid.Nx, grid.Ny), dtype=xp.complex128)
+        first_contact_step = False   # clear after pressure is applied (or skipped)
 
         # ---- Wave-field RK4 (live field, full Ga_t) ----
         phi_hat, eta_hat, deta_hat = _rk4_real(
@@ -273,10 +307,18 @@ def run_simulation(
         eta_local, eta_bar_local = _bilinear_sample_multi(
             [eta_real, eta_bar_real], q, grid)
 
-        # d(eta)/dt at the droplet: finite difference is cheaper than ifft2+sample
-        # and equally accurate for the contact detection (dt is small).
-        d_eta_dt     = (eta_local     - eta_local_prev)     / dt
-        d_eta_bar_dt = (eta_bar_local - eta_bar_local_prev) / dt
+        # Exact material derivative D_t η = ∂_t η + u · ∇η
+        # ∂_t η from PDE RHS k1 stage (includes current-step pressure forcing).
+        # The advective term u·∇η reuses grad_eta already computed above.
+        eta_t_real     = xfft.ifft2(deta_hat).real
+        eta_bar_t_real = xfft.ifft2(deta_bar_hat).real
+        eta_t_local, eta_bar_t_local = _bilinear_sample_multi(
+            [eta_t_real, eta_bar_t_real], q, grid)
+        d_eta_dt     = float(eta_t_local)     + float(np.dot(u, grad_eta))
+        d_eta_bar_dt = float(eta_bar_t_local) + float(np.dot(u, grad_eta))
+
+        # Roll gap forward for next step's rooted-touchdown calculation
+        gap_prev = gap_curr
 
         # ---- Store diagnostics ----
         times[n]           = t

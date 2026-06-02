@@ -84,6 +84,14 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--animation-fps",   type=int,   default=None)
     p.add_argument("--progress-every",  type=int,   default=1_000)
 
+    # physics mode
+    p.add_argument("--actual-wave-only", action="store_true",
+                   help="Use live wave field for contact force and gradient "
+                        "(no frozen bar field).  Mirrors colleague's self_wave_control mode.")
+    p.add_argument("--primkulov-force",  action="store_true",
+                   help="Allow negative contact force during contact (no max(0) clamp). "
+                        "Diagnostic: tests whether the nonneg clamp suppresses walking.")
+
     return p.parse_args()
 
 
@@ -150,6 +158,8 @@ def main() -> None:
         stable_start_real_s=args.stable_start_s,
         q0=q0, u0=u0,
         progress_every=args.progress_every,
+        actual_wave_only=args.actual_wave_only,
+        primkulov_force=args.primkulov_force,
     )
     print(f"\n  Final speed : {result.speed_series[-1]:.4f} mm/s")
     print(f"  Snapshots   : {len(result.snapshots)}")
